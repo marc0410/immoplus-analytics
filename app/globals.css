@@ -101,3 +101,6 @@
 .recommendation p+p{margin-top:10px}
 .recommendation p strong{color:var(--text)}
 .recommendation-evidence{font-variant-numeric:tabular-nums}
+
+.nav-icon{width:20px;height:20px;flex:none;display:inline-flex;align-items:center;justify-content:center}
+.nav-icon svg{display:block}

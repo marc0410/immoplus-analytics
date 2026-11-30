@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { downloadCsv, format } from "@/lib/dashboard/format";
 import { sections } from "@/lib/dashboard/sections";
+import { SectionIcon } from "./SectionIcon";
 
 type Filters = { period: string; status: string; role: string; rtype: string; city: string; host: string };
 type Theme = "dark" | "light";
@@ -83,7 +84,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     <div className="shell">
       <aside className="sidebar">
         <div className="brand"><Image className="brand-logo" src="/immoplus-logo.png" alt="Logo Immo Plus App" width={64} height={64} unoptimized /><div><strong>Immo Plus</strong><small>Decision Intelligence</small></div></div>
-        <nav ref={navRef} className="nav" aria-label="Sections du tableau de bord">{sections.map((section) => <Link key={section.id} href={section.id === "overview" ? "/" : `/${section.id}`} className={current.id === section.id ? "active" : ""} aria-current={current.id === section.id ? "page" : undefined}><i>{section.icon}</i>{section.label}</Link>)}</nav>
+        <nav ref={navRef} className="nav" aria-label="Sections du tableau de bord">{sections.map((section) => <Link key={section.id} href={section.id === "overview" ? "/" : `/${section.id}`} className={current.id === section.id ? "active" : ""} aria-current={current.id === section.id ? "page" : undefined}><SectionIcon section={section.id} active={current.id === section.id} />{section.label}</Link>)}</nav>
         <div className="sidefoot">Export analytique · 30 novembre 2026<br />{data ? `${format(data.total_rows)} lignes · ${data.total_tables} tables` : "Chargement…"}</div>
       </aside>
       <main className="main">
