@@ -4,6 +4,8 @@ Projet prêt à lancer/déployer, en **Next.js 16 + TypeScript + Tailwind CSS 4 
 
 Le tableau de bord est accessible sans identifiant. L’export analytique `public/dashboard-data.json` est également servi sans authentification.
 
+Le thème suit celui du système par défaut. Le sélecteur en haut de page permet de choisir **Système**, **Sombre** ou **Clair**; un choix manuel est conservé dans le navigateur.
+
 ## Lancer en local
 
 Prérequis : Node.js **20.9 ou supérieur**.
@@ -39,6 +41,10 @@ L’onglet **Parcours** (`/journey`) suit les cohortes de réservations par mois
 
 L’onglet **Comportements** (`/behavior`) reprend les analyses distinctes du rapport du 29 novembre : carte de chaleur jour × heure, anticipation de l’arrivée, intervalles entre demandes répétées et distribution des montants marqués payés. Son périmètre initial correspond à l’export du rapport (1er août au 20 novembre 2026 à 09:17 UTC) et peut être élargi aux filtres globaux. Les résultats sont toujours recalculés à partir de `public/dashboard-data.json`.
 
+L’onglet **Segmentation** (`/segmentation`) croise les intentions louer, acheter et investir avec les villes et communes réellement sélectionnées. Il montre aussi les statuts et composantes de certification pro, puis les segments, badges, réservations et risques issus de `client_scores`. Ces agrégats proviennent des exports Markdown du dépôt voisin `db`; aucun identifiant utilisateur ou professionnel n’est publié. Ils ne suivent pas les filtres globaux de réservations.
+
+Pour régénérer l’agrégat après un nouvel export : `python3 scripts/build-segmentation.py /chemin/vers/export_raw_db_md`. Le script écrit `public/segmentation-data.json`. Les tables requises sont `user_preferences`, `user_preference_communes`, `intents`, `communes`, `villes`, `pro_certifications` et `client_scores`. Les intentions non renseignées restent séparées; une préférence peut sélectionner plusieurs localités. Les scores sont des valeurs calculées par l’application et doivent être interprétés avec leurs règles métier.
+
 ## Structure
 
 ```text
@@ -46,4 +52,6 @@ app/                       App Router (accueil, routes par section et layout)
 components/dashboard/      Coque, vues métier et composants d’affichage
 lib/dashboard/             Navigation et utilitaires de format/export
 public/dashboard-data.json Instantané analytique pseudonymisé, accessible sans mot de passe
+public/segmentation-data.json Agrégats anonymes de préférences et de scores
+scripts/build-segmentation.py Régénération de ces agrégats depuis l’export brut
 ```

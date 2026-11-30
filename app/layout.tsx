@@ -10,7 +10,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr">
+    <html lang="fr" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: "try{const theme=localStorage.getItem('immoplus-theme');if(theme==='dark'||theme==='light')document.documentElement.dataset.theme=theme}catch{}" }} />
+      </head>
       <body><DashboardShell>{children}</DashboardShell></body>
     </html>
   );

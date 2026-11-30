@@ -8,6 +8,7 @@ import { downloadCsv, format } from "@/lib/dashboard/format";
 import { sections } from "@/lib/dashboard/sections";
 
 type Filters = { period: string; status: string; role: string; rtype: string; city: string; host: string };
+type Theme = "system" | "dark" | "light";
 const initialFilters: Filters = { period: "all", status: "all", role: "all", rtype: "all", city: "all", host: "all" };
 type DashboardContextValue = { data: any; bookings: any[]; filters: Filters; setFilters: (filters: Filters) => void };
 const DashboardContext = createContext<DashboardContextValue | null>(null);
@@ -26,7 +27,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState(false);
   const [filters, setFilters] = useState<Filters>(initialFilters);
-  const [dark, setDark] = useState(false);
+  const [theme, setTheme] = useState<Theme>("system");
 
   useEffect(() => {
     fetch("/dashboard-data.json").then((response) => {
@@ -35,10 +36,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     }).then(setData).catch(() => setError(true));
   }, []);
   useEffect(() => {
-    const saved = localStorage.getItem("immoplus-theme");
-    setDark(saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
+    try {
+      const saved = localStorage.getItem("immoplus-theme");
+      setTheme(saved === "dark" || saved === "light" ? saved : "system");
+    } catch { setTheme("system"); }
   }, []);
-  useEffect(() => { document.body.classList.toggle("dark", dark); }, [dark]);
   useEffect(() => {
     navRef.current?.querySelector('a[aria-current="page"]')?.scrollIntoView({ block: "nearest", inline: "center" });
   }, [pathname]);
@@ -65,6 +67,15 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     host: unique(Object.values(residences).map((row: any) => row.host)),
   }), [reservations, residences, roles]);
   const setFilter = (key: keyof Filters, value: string) => setFilters((current) => ({ ...current, [key]: value }));
+  const changeTheme = (value: Theme) => {
+    setTheme(value);
+    if (value === "system") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.dataset.theme = value;
+    try {
+      if (value === "system") localStorage.removeItem("immoplus-theme");
+      else localStorage.setItem("immoplus-theme", value);
+    } catch { /* The current session can still use the selected theme. */ }
+  };
   const exportBookings = () => downloadCsv("reservations_immoplus_filtrees.csv", [
     ["date_creation", "statut_reservation", "statut_facture", "GMV_FCFA", "commission_enregistree_FCFA", "profil_client", "type_residence", "ville"],
     ...bookings.map((row: any) => { const residence = residences[row.residence_id] || {}; return [String(row.created_at || "").slice(0, 10), row.status_reservation, row.status_facture, row.montant_total_reservation, row.montant_commission, roles[row.created_by] || "Rôle inconnu", residence.type || "", residence.city || ""]; }),
@@ -78,7 +89,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <div className="sidefoot">Export analytique · 30 novembre 2026<br />{data ? `${format(data.total_rows)} lignes · ${data.total_tables} tables` : "Chargement…"}</div>
       </aside>
       <main className="main">
-        <header className="top"><div><div className="eyebrow">Rapport analytique décisionnel 360°</div><h1>{current.title}</h1><div className="sub">Immo Plus · Base brute exportée le 30 novembre 2026 à 10:53 (UTC)</div><div className="small" style={{ marginTop: 5 }}>Koffi Kan Marc-Ephrem · Chef de projet</div></div><div className="actions"><button className="btn" onClick={() => { localStorage.setItem("immoplus-theme", dark ? "light" : "dark"); setDark(!dark); }}>{dark ? "☀ Mode clair" : "☾ Mode sombre"}</button><button className="btn" onClick={exportBookings} disabled={!data}>Exporter les réservations filtrées</button></div></header>
+        <header className="top"><div><div className="eyebrow">Rapport analytique décisionnel 360°</div><h1>{current.title}</h1><div className="sub">Immo Plus · Base brute exportée le 30 novembre 2026 à 10:53 (UTC)</div><div className="small" style={{ marginTop: 5 }}>Koffi Kan Marc-Ephrem · Chef de projet</div></div><div className="actions"><select className="select theme-select" aria-label="Thème d’affichage" value={theme} onChange={(event) => changeTheme(event.target.value as Theme)}><option value="system">◐ Système</option><option value="dark">☾ Sombre</option><option value="light">☀ Clair</option></select><button className="btn" onClick={exportBookings} disabled={!data}>Exporter les réservations filtrées</button></div></header>
         <section className="toolbar" aria-label="Filtres globaux des réservations">
           <label>Période <select className="select" value={filters.period} onChange={(event) => setFilter("period", event.target.value)}><option value="all">Tout l’historique</option><option value="2026">2026 à date</option><option value="recent">Août–novembre 2026</option></select></label>
           {([["status", "Statut", "Tous les statuts"], ["role", "Profil client", "Tous les profils"], ["rtype", "Type de résidence", "Tous les types"], ["city", "Ville", "Toutes les villes"], ["host", "Hôte", "Tous les hôtes"]] as const).map(([key, label, all]) => <label key={key}>{label} <select className="select" value={filters[key]} onChange={(event) => setFilter(key, event.target.value)}><option value="all">{all}</option>{options[key].map((value) => <option key={value} value={value}>{value}</option>)}</select></label>)}
