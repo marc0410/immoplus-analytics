@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { useDashboard } from "../DashboardShell";
 import { Bars, Card, DataTable, Kpi, SectionTitle, asBars } from "../ui";
 import { format, percent, xof } from "@/lib/dashboard/format";
+import { CloseCircle, TickCircle } from "iconsax-react";
 
 function useBookingMetrics() {
   const { bookings } = useDashboard();
@@ -97,7 +98,7 @@ export function Payments() {
   const { data } = useDashboard(); const payments = data.payments; const economics = data.economics;
   return <><SectionTitle eyebrow="PAIEMENTS & REVENUS" title="Les montants doivent être rapprochés" description="Séparez tentatives, GMV payé des réservations, commission et chiffre d’affaires comptable." />
     <div className="grid kpis"><Kpi label="Tentatives" value={format(payments.count)} /><Kpi label="Réussies" value={format(payments.successful_count)} /><Kpi label="Montant collecté" value={xof(payments.successful_sum)} /><Kpi label="GMV réservation payé" value={xof(economics.reservation_gmv_paid)} /><Kpi label="Commission enregistrée" value={xof(economics.recorded_commission)} /><Kpi label="Taux configuré" value={`${format(economics.configured_commission_percent)} %`} /></div>
-    <div className="grid row2"><Card title="État des tentatives"><Bars items={asBars(payments.status, "label", "value")} /></Card><Card title="Méthodes utilisées"><Bars items={asBars(payments.method, "label", "value")} /></Card></div>
+    <div className="grid row2"><Card title="État des tentatives"><div className="payment-state-row"><span className="payment-state success"><TickCircle size={16} color="currentColor" aria-hidden="true" />{format(payments.successful_count)} réussies</span><span className="payment-state failed"><CloseCircle size={16} color="currentColor" aria-hidden="true" />{format(payments.count - payments.successful_count)} échouées</span></div><Bars items={asBars(payments.status, "label", "value")} /></Card><Card title="Méthodes utilisées"><Bars items={asBars(payments.method, "label", "value")} /></Card></div>
     <div className="grid row2" style={{ marginTop: 14 }}><Card title="Rapprochement"><div className="metricline"><span>Commission théorique au taux configuré</span><strong>{xof(economics.commission_at_config_rate)}</strong></div><div className="metricline"><span>Commission enregistrée</span><strong>{xof(economics.recorded_commission)}</strong></div><div className="metricline"><span>Écart collecte réussie / GMV réservation</span><strong>{xof(economics.payment_vs_booking_gmv_delta)}</strong></div></Card><Card title="Collections par service"><Bars items={asBars(payments.collection, "label", "value")} /></Card></div>
     <div className="notice">Les paiements réussis incluent plusieurs collections et ne représentent pas à eux seuls le revenu reconnu.</div>
   </>;

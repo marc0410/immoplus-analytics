@@ -9,8 +9,9 @@ import { Journey } from "./views/Journey";
 import { Behavior } from "./views/Behavior";
 import { Segmentation } from "./views/Segmentation";
 import { Recommendations } from "./Recommendations";
+import { Authentication, Notifications, ProfessionalJourney } from "./views/EngagementViews";
 
-const views = { overview: Overview, bookings: Bookings, journey: Journey, behavior: Behavior, market: Market, timing: Timing, preferences: Preferences, segmentation: Segmentation, customers: Customers, matching: Matching, messages: Messages, payments: Payments, dictionary: Dictionary, explorer: Explorer };
+const views = { overview: Overview, bookings: Bookings, journey: Journey, behavior: Behavior, market: Market, timing: Timing, preferences: Preferences, segmentation: Segmentation, notifications: Notifications, authentication: Authentication, professionals: ProfessionalJourney, customers: Customers, matching: Matching, messages: Messages, payments: Payments, dictionary: Dictionary, explorer: Explorer };
 export function DashboardView({ section }: { section: SectionId }) {
   const dashboard = useDashboard();
   if (!dashboard.data) return null;

@@ -3,19 +3,20 @@
 import { useDashboard } from "./DashboardShell";
 import { SectionId } from "@/lib/dashboard/sections";
 import { format, percent, xof } from "@/lib/dashboard/format";
+import { LampOn } from "iconsax-react";
 
 type Recommendation = { title: string; evidence: string; action: string };
 
 export function RecommendationPanel({ items, scope }: { items: Recommendation[]; scope?: string }) {
   return <section className="recommendations" aria-labelledby="recommendations-title">
     <div className="segmentation-heading"><span className="eyebrow">PASSER À L’ACTION</span><h2 id="recommendations-title">Recommandations</h2>{scope && <p className="desc">{scope}</p>}</div>
-    <div className="grid row2">{items.map((item) => <article className="card recommendation" key={item.title}><h3>{item.title}</h3><p className="recommendation-evidence">{item.evidence}</p><p><strong>À faire :</strong> {item.action}</p></article>)}</div>
+    <div className="grid row2">{items.map((item, index) => <article className="card recommendation" key={item.title}><div className="recommendation-top"><h3>{item.title}</h3>{index === 0 && <span className="recommendation-priority"><LampOn size={14} color="currentColor" aria-hidden="true" />Priorité</span>}</div><p className="recommendation-evidence">{item.evidence}</p><p><strong>À faire :</strong> {item.action}</p></article>)}</div>
   </section>;
 }
 
 export function Recommendations({ section }: { section: SectionId }) {
   const { data, bookings } = useDashboard();
-  if (["journey", "behavior", "segmentation", "dictionary", "explorer"].includes(section)) return null;
+  if (["journey", "behavior", "segmentation", "notifications", "authentication", "professionals", "dictionary", "explorer"].includes(section)) return null;
   const paid = bookings.filter((row: any) => row.status_facture === "paye").length;
   const scope = ["overview", "bookings", "journey", "behavior"].includes(section)
     ? "Réservations selon les filtres globaux, sauf indication contraire. Ces pistes sont à valider avant décision."

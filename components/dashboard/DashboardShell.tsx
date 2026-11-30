@@ -7,6 +7,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { downloadCsv, format } from "@/lib/dashboard/format";
 import { sections } from "@/lib/dashboard/sections";
 import { SectionIcon } from "./SectionIcon";
+import { DocumentDownload, Filter, Moon, Sun1 } from "iconsax-react";
 
 type Filters = { period: string; status: string; role: string; rtype: string; city: string; host: string };
 type Theme = "dark" | "light";
@@ -25,6 +26,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const navRef = useRef<HTMLElement>(null);
   const current = sections.find((section) => pathname === (section.id === "overview" ? "/" : `/${section.id}`)) || sections[0];
+  const showBookingFilters = ["overview", "bookings", "journey", "behavior"].includes(current.id);
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState(false);
   const [filters, setFilters] = useState<Filters>(initialFilters);
@@ -88,12 +90,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <div className="sidefoot">Export analytique · 30 novembre 2026<br />{data ? `${format(data.total_rows)} lignes · ${data.total_tables} tables` : "Chargement…"}</div>
       </aside>
       <main className="main">
-        <header className="top"><div><div className="eyebrow">Rapport analytique décisionnel 360°</div><h1>{current.title}</h1><div className="sub">Immo Plus · Base brute exportée le 30 novembre 2026 à 10:53 (UTC)</div><div className="small" style={{ marginTop: 5 }}>Koffi Kan Marc-Ephrem · Chef de projet</div></div><div className="actions"><select className="select theme-select" aria-label="Thème d’affichage" value={theme} onChange={(event) => changeTheme(event.target.value as Theme)}><option value="dark">☾ Sombre</option><option value="light">☀ Clair</option></select><button className="btn" onClick={exportBookings} disabled={!data}>Exporter les réservations filtrées</button></div></header>
-        <section className="toolbar" aria-label="Filtres globaux des réservations">
+        <header className="top"><div><div className="eyebrow">Rapport analytique décisionnel 360°</div><h1>{current.title}</h1><div className="sub">Immo Plus · Base brute exportée le 30 novembre 2026 à 10:53 (UTC)</div><div className="small" style={{ marginTop: 5 }}>Koffi Kan Marc-Ephrem · Chef de projet</div></div><div className="actions"><span className="theme-control">{theme === "dark" ? <Moon size={17} color="currentColor" variant="Linear" aria-hidden="true" /> : <Sun1 size={17} color="currentColor" variant="Linear" aria-hidden="true" />}<select className="select theme-select" aria-label="Thème d’affichage" value={theme} onChange={(event) => changeTheme(event.target.value as Theme)}><option value="dark">Sombre</option><option value="light">Clair</option></select></span><button className="btn icon-button" onClick={exportBookings} disabled={!data}><DocumentDownload size={17} color="currentColor" aria-hidden="true" />Exporter les réservations filtrées</button></div></header>
+        {showBookingFilters && <section className="toolbar" aria-label="Filtres globaux des réservations">
+          <span className="toolbar-heading"><Filter size={17} color="currentColor" aria-hidden="true" />Filtres</span>
           <label>Période <select className="select" value={filters.period} onChange={(event) => setFilter("period", event.target.value)}><option value="all">Tout l’historique</option><option value="2026">2026 à date</option><option value="recent">Août–novembre 2026</option></select></label>
           {([["status", "Statut", "Tous les statuts"], ["role", "Profil client", "Tous les profils"], ["rtype", "Type de résidence", "Tous les types"], ["city", "Ville", "Toutes les villes"], ["host", "Hôte", "Tous les hôtes"]] as const).map(([key, label, all]) => <label key={key}>{label} <select className="select" value={filters[key]} onChange={(event) => setFilter(key, event.target.value)}><option value="all">{all}</option>{options[key].map((value) => <option key={value} value={value}>{value}</option>)}</select></label>)}
           <span className="small" style={{ alignSelf: "center" }}>Ces filtres recalculent les KPI de réservations; les volumes des autres modules restent globaux.</span>
-        </section>
+        </section>}
         {error ? <div className="notice alert">Impossible de charger les données du tableau de bord.</div> : data ? children : <div className="notice">Chargement des données analytiques…</div>}
         <footer className="footer"><strong>Confidentialité & méthode.</strong> Analyses exécutées localement dans ce tableau de bord. Aucun nom, téléphone, e-mail, adresse, texte de message, secret ou coordonnée précise n’est inclus. Les clés techniques sont pseudonymisées. Les statuts décrivent l’état de la ligne à l’export, pas l’historique des transitions. Les corrélations temporelles sont indicatives. {data && `Export : ${format(data.total_rows)} lignes réparties dans ${data.total_tables} tables.`}</footer>
       </main>

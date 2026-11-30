@@ -43,6 +43,12 @@ L’onglet **Comportements** (`/behavior`) reprend les analyses distinctes du ra
 
 L’onglet **Segmentation** (`/segmentation`) croise les intentions louer, acheter et investir avec les villes et communes réellement sélectionnées. Il montre aussi les statuts et composantes de certification pro, puis les segments, badges, réservations et risques issus de `client_scores`. Ces agrégats proviennent des exports Markdown du dépôt voisin `db`; aucun identifiant utilisateur ou professionnel n’est publié. Ils ne suivent pas les filtres globaux de réservations.
 
+Les onglets **Notifications** (`/notifications`), **Inscription** (`/authentication`) et **Parcours pro** (`/professionals`) exploitent les exports de notifications, installations push, défis téléphoniques, envois OTP, demandes de statut pro et certifications. Ils utilisent `public/engagement-data.json`, agrégat sans identifiants personnels. Les filtres propres à ces vues ne modifient pas les réservations. Une notification « marquée lue » ne prouve pas qu’un push a été livré; les envois OTP ne comportent pas de confirmation de livraison dans cet export.
+
+Les filtres globaux des réservations sont affichés sur les onglets **Vue d’ensemble**, **Réservations**, **Parcours** et **Comportements**, qui les utilisent réellement.
+
+Pour régénérer ces trois vues après un nouvel export : `python3 scripts/build-engagement-insights.py /chemin/vers/export_raw_db_md`. Le script exige les tables `notifications`, `push_installations`, `auth_phone_challenges`, `auth_otp_deliveries`, `demandes_pro_particulier` et `pro_certifications`.
+
 Chaque onglet se termine par des **recommandations** courtes reliées aux indicateurs affichés. Leur périmètre est indiqué dans la section : certaines suivent les filtres de réservations, d’autres décrivent l’instantané global. Ce sont des pistes de vérification ou de test, pas des décisions automatiques.
 
 Pour régénérer l’agrégat après un nouvel export : `python3 scripts/build-segmentation.py /chemin/vers/export_raw_db_md`. Le script écrit `public/segmentation-data.json`. Les tables requises sont `user_preferences`, `user_preference_communes`, `intents`, `communes`, `villes`, `pro_certifications` et `client_scores`. Les intentions non renseignées restent séparées; une préférence peut sélectionner plusieurs localités. Les scores sont des valeurs calculées par l’application et doivent être interprétés avec leurs règles métier.
@@ -55,5 +61,7 @@ components/dashboard/      Coque, vues métier et composants d’affichage
 lib/dashboard/             Navigation et utilitaires de format/export
 public/dashboard-data.json Instantané analytique pseudonymisé, accessible sans mot de passe
 public/segmentation-data.json Agrégats anonymes de préférences et de scores
+public/engagement-data.json Agrégats anonymes de notifications, inscription et parcours pro
 scripts/build-segmentation.py Régénération de ces agrégats depuis l’export brut
+scripts/build-engagement-insights.py Régénération des trois onglets d’engagement
 ```
