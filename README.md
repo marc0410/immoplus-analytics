@@ -4,7 +4,7 @@ Projet prêt à lancer/déployer, en **Next.js 16 + TypeScript + Tailwind CSS 4 
 
 Le tableau de bord est accessible sans identifiant. L’export analytique `public/dashboard-data.json` est également servi sans authentification.
 
-Le thème suit celui du système par défaut. Le sélecteur en haut de page permet de choisir **Système**, **Sombre** ou **Clair**; un choix manuel est conservé dans le navigateur.
+Le thème **Sombre** est actif par défaut, quel que soit le réglage du système. Le sélecteur en haut de page permet de choisir **Sombre** ou **Clair**; un choix manuel est conservé dans le navigateur.
 
 ## Lancer en local
 

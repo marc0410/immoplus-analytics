@@ -12,7 +12,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="fr" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: "try{const theme=localStorage.getItem('immoplus-theme');if(theme==='dark'||theme==='light')document.documentElement.dataset.theme=theme}catch{}" }} />
+        <script dangerouslySetInnerHTML={{ __html: "try{document.documentElement.dataset.theme=localStorage.getItem('immoplus-theme')==='light'?'light':'dark'}catch{document.documentElement.dataset.theme='dark'}" }} />
       </head>
       <body><DashboardShell>{children}</DashboardShell></body>
     </html>

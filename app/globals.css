@@ -88,3 +88,7 @@
 .segmentation-note{display:block;margin-top:12px;line-height:1.5}
 .segmentation-decisions p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
 @media(max-width:650px){.segmentation-controls{align-items:stretch;flex-direction:column}.segmentation-selects{display:grid;grid-template-columns:1fr 1fr}.segmentation-selects .select{min-width:0;width:100%}}
+
+/* Le sombre est la base, indépendamment des préférences du système. */
+:root{color-scheme:dark;--bg:#0f1520;--panel:#171f2c;--panel2:#1d2838;--text:#f0f4fa;--muted:#a5b1c2;--line:#2b384b;--brand:#88a8ff;--brand2:#293a60;--accent:#ff9b71;--good:#53c8a0;--warn:#edb45d;--bad:#ff7a82;--shadow:0 10px 28px rgba(0,0,0,.16)}
+:root[data-theme="light"]{color-scheme:light;--bg:#f4f6fa;--panel:#fff;--panel2:#f8fafc;--text:#142032;--muted:#6c7889;--line:#e3e8ef;--brand:#3568f5;--brand2:#dce7ff;--accent:#ff8a58;--good:#148565;--warn:#d07b13;--bad:#cf4f56;--shadow:0 10px 30px rgba(21,38,71,.06)}
