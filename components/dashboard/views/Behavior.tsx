@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useDashboard } from "../DashboardShell";
 import { Bars, Card, DataTable, Kpi, SectionTitle } from "../ui";
+import { RecommendationPanel } from "../Recommendations";
 import { format, percent, xof } from "@/lib/dashboard/format";
 
 type Booking = {
@@ -115,5 +116,9 @@ export function Behavior() {
       <div className="grid row2" style={{ marginTop: 14 }}><Card title="Montants des réservations payées" description="Répartition par montant de réservation, distincte du prix affiché de la résidence."><Bars items={stats.prices.map((item) => ({ label: item.label, value: item.requests }))} /><DataTable headers={["Montant FCFA", "Payées", "Part", "Somme"]} rows={stats.prices.map((item) => [item.label, format(item.requests), percentage(item.requests, stats.priceCoverage), xof(item.amount)])} /></Card><Card title="Audit des petits montants" description="Signal de contrôle, sans exclusion automatique des données."><div className="metricline"><span>Réservations payées sous 10 000 FCFA</span><strong>{format(stats.prices[0].requests)}</strong></div><div className="metricline"><span>Montant total de cette tranche</span><strong>{xof(stats.microAmount)}</strong></div><div className="metricline"><span>Montants payés exploitables</span><strong>{format(stats.priceCoverage)} / {format(stats.paidCount)}</strong></div><div className="notice">De très petits montants peuvent correspondre à des tests ou à des anomalies. La base ne permet pas de trancher automatiquement.</div></Card></div>
       <div className="notice">Cette vue reprend le périmètre du rapport lorsque « Rapport » est sélectionné, mais les statuts proviennent de l’instantané du 30 novembre. Les écarts observés sont descriptifs; ils ne démontrent pas qu’un jour, une heure ou un délai cause la conversion. {filters.status !== "all" && "Le filtre Statut limite les calculs à un sous-ensemble de réservations."}</div>
     </>}
+    <RecommendationPanel scope={scope === "report" ? "Périmètre du rapport et filtres globaux actuellement sélectionnés." : "Toute la période des filtres globaux actuellement sélectionnés."} items={rows.length ? [
+      { title: "Adapter la permanence aux pics", evidence: `${busiestDay?.label || "—"} est le jour le plus chargé (${format(busiestDay?.requests || 0)} demandes); ${busiestHour?.label || "—"} est la plage de 4 h la plus active (${format(busiestHour?.requests || 0)}).`, action: "Tester une meilleure disponibilité de l’équipe sur ces créneaux, puis comparer les délais de réponse." },
+      { title: "Auditer les petits montants", evidence: `${format(stats.prices[0].requests)} réservations payées sous 10 000 FCFA sur ${format(stats.priceCoverage)} montants payés exploitables.`, action: "Vérifier ces dossiers dans la source avant de calculer panier moyen ou revenu." },
+    ] : [{ title: "Élargir le périmètre", evidence: "Aucune demande ne correspond à la période et aux filtres choisis.", action: "Retirer un filtre ou choisir toute la période avant de conclure sur les comportements." }]} />
   </>;
 }

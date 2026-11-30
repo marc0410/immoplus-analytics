@@ -43,6 +43,8 @@ L’onglet **Comportements** (`/behavior`) reprend les analyses distinctes du ra
 
 L’onglet **Segmentation** (`/segmentation`) croise les intentions louer, acheter et investir avec les villes et communes réellement sélectionnées. Il montre aussi les statuts et composantes de certification pro, puis les segments, badges, réservations et risques issus de `client_scores`. Ces agrégats proviennent des exports Markdown du dépôt voisin `db`; aucun identifiant utilisateur ou professionnel n’est publié. Ils ne suivent pas les filtres globaux de réservations.
 
+Chaque onglet se termine par des **recommandations** courtes reliées aux indicateurs affichés. Leur périmètre est indiqué dans la section : certaines suivent les filtres de réservations, d’autres décrivent l’instantané global. Ce sont des pistes de vérification ou de test, pas des décisions automatiques.
+
 Pour régénérer l’agrégat après un nouvel export : `python3 scripts/build-segmentation.py /chemin/vers/export_raw_db_md`. Le script écrit `public/segmentation-data.json`. Les tables requises sont `user_preferences`, `user_preference_communes`, `intents`, `communes`, `villes`, `pro_certifications` et `client_scores`. Les intentions non renseignées restent séparées; une préférence peut sélectionner plusieurs localités. Les scores sont des valeurs calculées par l’application et doivent être interprétés avec leurs règles métier.
 
 ## Structure

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Bars, Card, DataTable, Kpi, SectionTitle } from "../ui";
 import { format, percent } from "@/lib/dashboard/format";
+import { RecommendationPanel } from "../Recommendations";
 
 type Count = { label: string; count: number };
 type Place = { intent: string; city: string; commune?: string; count: number };
@@ -65,7 +66,10 @@ export function Segmentation() {
     <div className="grid row2"><Card title="Segments de fidélité"><Bars items={client.segments.map((item) => ({ label: readable(item.label), value: item.count }))} /></Card><Card title="Badges attribués"><Bars items={client.badges.map((item) => ({ label: readable(item.label), value: item.count }))} /></Card></div>
     <div className="grid row2" style={{ marginTop: 14 }}><Card title="Risque par segment"><DataTable headers={["Segment", "Normal", "Critique", "Part critique"]} rows={client.segments.map(({ label }) => { const normal = client.segment_risk.find((item) => item.segment === label && item.risk === "normal")?.count || 0; const high = client.segment_risk.find((item) => item.segment === label && item.risk === "critique")?.count || 0; return [readable(label), format(normal), format(high), percent(high / (normal + high || 1))]; })} /></Card><Card title="Tranches de score client"><Bars items={client.score_bands.map((item) => ({ label: item.label, value: item.count }))} /></Card></div>
     <div className="notice">Les scores et niveaux de risque reflètent les règles de calcul de l’application à la date de l’export. Vérifiez les critères et les dossiers individuels avant toute décision concernant une personne.</div>
-    <div className="segmentation-heading"><span className="eyebrow">PISTES DE DÉCISION</span><h2>Ce que les données suggèrent de vérifier</h2></div>
-    <div className="grid row3 segmentation-decisions"><Card title="Prioriser la demande locale"><p>Pour « {intent.toLowerCase()} », {leadingCity ? `${leadingCity.city} concentre ${format(leadingCity.count)} préférences localisées.` : "aucune localité exploitable n’est disponible."} Comparez cette demande déclarée avec l’offre active avant d’ajuster les annonces.</p></Card><Card title="Accompagner les pros"><p>{format(pro.zero_information_components.find((item) => item.label === "numerosVerifies")?.count || 0)} dossiers ont un score nul sur les numéros vérifiés. Examiner le parcours de vérification peut aider à comprendre ce blocage.</p></Card><Card title="Lire les badges avec contexte"><p>{format(noBookings)} clients scorés n’ont aucune réservation distincte dans cette table. Séparez cette population des clients actifs avant d’interpréter les badges et le risque.</p></Card></div>
+    <RecommendationPanel scope="Instantané global du 30 novembre 2026; l’intention choisie actualise la première piste." items={[
+      { title: "Prioriser la demande locale", evidence: leadingCity ? `Pour « ${intent.toLowerCase()} », ${leadingCity.city} concentre ${format(leadingCity.count)} préférences localisées.` : `Aucune localité exploitable pour « ${intent.toLowerCase()} ».`, action: "Comparer cette demande déclarée avec l’offre active avant d’ajuster les annonces." },
+      { title: "Accompagner les pros", evidence: `${format(pro.zero_information_components.find((item) => item.label === "numerosVerifies")?.count || 0)} dossiers ont un score nul sur les numéros vérifiés.`, action: "Examiner le parcours de vérification pour comprendre ce blocage." },
+      { title: "Lire les badges avec contexte", evidence: `${format(noBookings)} clients scorés n’ont aucune réservation distincte dans cette table.`, action: "Séparer cette population des clients actifs avant d’interpréter badges et risque." },
+    ]} />
   </>;
 }
