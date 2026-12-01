@@ -16,7 +16,7 @@ export function RecommendationPanel({ items, scope }: { items: Recommendation[];
 
 export function Recommendations({ section }: { section: SectionId }) {
   const { data, bookings } = useDashboard();
-  if (["journey", "behavior", "visits", "availability", "payouts", "segmentation", "notifications", "authentication", "professionals", "dictionary", "explorer"].includes(section)) return null;
+  if (["forecasts", "outlook2027", "journey", "behavior", "visits", "availability", "payouts", "segmentation", "notifications", "authentication", "professionals", "dictionary", "explorer"].includes(section)) return null;
   const paid = bookings.filter((row: any) => row.status_facture === "paye").length;
   const scope = ["overview", "bookings", "journey", "behavior"].includes(section)
     ? "Réservations selon les filtres globaux, sauf indication contraire. Ces pistes sont à valider avant décision."

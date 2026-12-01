@@ -8,6 +8,7 @@ import { downloadCsv, format } from "@/lib/dashboard/format";
 import { sections } from "@/lib/dashboard/sections";
 import { SectionIcon } from "./SectionIcon";
 import { DocumentDownload, Filter, Moon, Sun1 } from "iconsax-react";
+import { ForecastProvider } from "./Forecasts";
 
 type Filters = { period: string; status: string; role: string; rtype: string; city: string; host: string };
 type Theme = "dark" | "light";
@@ -82,7 +83,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     ...bookings.map((row: any) => { const residence = residences[row.residence_id] || {}; return [String(row.created_at || "").slice(0, 10), row.status_reservation, row.status_facture, row.montant_total_reservation, row.montant_commission, roles[row.created_by] || "Rôle inconnu", residence.type || "", residence.city || ""]; }),
   ]);
 
-  return <DashboardContext.Provider value={{ data, bookings, filters, setFilters }}>
+  return <DashboardContext.Provider value={{ data, bookings, filters, setFilters }}><ForecastProvider>
     <div className="shell">
       <aside className="sidebar">
         <div className="brand"><Image className="brand-logo" src="/immoplus-logo.png" alt="Logo Immo Plus App" width={64} height={64} unoptimized /><div><strong>Immo Plus</strong><small>Decision Intelligence</small></div></div>
@@ -101,5 +102,5 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <footer className="footer"><strong>Confidentialité & méthode.</strong> Analyses exécutées localement dans ce tableau de bord. Aucun nom, téléphone, e-mail, adresse, texte de message, secret ou coordonnée précise n’est inclus. Les clés techniques sont pseudonymisées. Les statuts décrivent l’état de la ligne à l’export, pas l’historique des transitions. Les corrélations temporelles sont indicatives. {data && `Export : ${format(data.total_rows)} lignes réparties dans ${data.total_tables} tables.`}</footer>
       </main>
     </div>
-  </DashboardContext.Provider>;
+  </ForecastProvider></DashboardContext.Provider>;
 }

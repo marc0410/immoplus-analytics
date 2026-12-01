@@ -5,6 +5,7 @@ import {
   Calendar,
   Calendar2,
   ChartSquare,
+  Chart2,
   Element3,
   HeartSearch,
   Link2,
@@ -24,6 +25,8 @@ import { SectionId } from "@/lib/dashboard/sections";
 
 const icons = {
   overview: Element3,
+  forecasts: Chart2,
+  outlook2027: Calendar2,
   bookings: Calendar,
   journey: RouteSquare,
   behavior: Activity,
