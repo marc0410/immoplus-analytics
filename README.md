@@ -45,6 +45,12 @@ L’onglet **Segmentation** (`/segmentation`) croise les intentions louer, achet
 
 Les onglets **Notifications** (`/notifications`), **Inscription** (`/authentication`) et **Parcours pro** (`/professionals`) exploitent les exports de notifications, installations push, défis téléphoniques, envois OTP, demandes de statut pro et certifications. Ils utilisent `public/engagement-data.json`, agrégat sans identifiants personnels. Les filtres propres à ces vues ne modifient pas les réservations. Une notification « marquée lue » ne prouve pas qu’un push a été livré; les envois OTP ne comportent pas de confirmation de livraison dans cet export.
 
+L’onglet **Inscription** montre aussi une carte de chaleur jour de semaine × heure de création des comptes, avec filtres par mois et profil actuel (client, pro particulier ou pro entreprise). Elle utilise `public/registration-heatmap.json`, généré par `python3 scripts/build-registration-heatmap.py /chemin/vers/export_raw_db_md`. Les heures sont conservées telles qu’enregistrées dans MySQL, sans conversion de fuseau; le rôle actuel peut différer du rôle à la création. Les comptes supprimés après inscription restent comptés, tandis que les rôles internes sont exclus.
+
+Les onglets **Visites immobilières** (`/visits`), **Calendrier offre** (`/availability`) et **Reversements** (`/payouts`) complètent l’analyse des réservations. Ils exploitent les demandes de visite, les biens, les états de nuit, les demandes de retrait, les transferts et les mouvements de portefeuille. L’onglet Notifications ajoute une matrice des résultats de relances par scénario et canal. Ces vues utilisent `public/opportunity-data.json`, un agrégat sans identifiants individuels. Les nuits enregistrées ne constituent pas un inventaire complet des disponibilités et le statut « envoyé » d’une relance ne confirme pas sa réception.
+
+Pour régénérer ces vues après un nouvel export : `python3 scripts/build-opportunity-insights.py /chemin/vers/export_raw_db_md`. Le script exige les tables `villes`, `biens_immobiliers`, `residences`, `demandes_visites`, `wallet_withdrawal_requests`, `transfers`, `wallet_transactions`, `residence_availability_nights` et `reservation_reminders`. Il ne lit pas la base en direct : les chiffres restent ceux du dernier export, ici le 30 novembre 2026.
+
 Les filtres globaux des réservations sont affichés sur les onglets **Vue d’ensemble**, **Réservations**, **Parcours** et **Comportements**, qui les utilisent réellement.
 
 Pour régénérer ces trois vues après un nouvel export : `python3 scripts/build-engagement-insights.py /chemin/vers/export_raw_db_md`. Le script exige les tables `notifications`, `push_installations`, `auth_phone_challenges`, `auth_otp_deliveries`, `demandes_pro_particulier` et `pro_certifications`.
@@ -62,6 +68,10 @@ lib/dashboard/             Navigation et utilitaires de format/export
 public/dashboard-data.json Instantané analytique pseudonymisé, accessible sans mot de passe
 public/segmentation-data.json Agrégats anonymes de préférences et de scores
 public/engagement-data.json Agrégats anonymes de notifications, inscription et parcours pro
+public/registration-heatmap.json Agrégats anonymes jour × heure des inscriptions client et pro
+public/opportunity-data.json Agrégats anonymes de visites, retraits, calendrier et relances
 scripts/build-segmentation.py Régénération de ces agrégats depuis l’export brut
 scripts/build-engagement-insights.py Régénération des trois onglets d’engagement
+scripts/build-registration-heatmap.py Régénération de la carte de chaleur des inscriptions
+scripts/build-opportunity-insights.py Régénération des nouvelles vues depuis l’export brut
 ```

@@ -2,10 +2,13 @@
 
 import { useMemo, useState } from "react";
 import insights from "@/public/engagement-data.json";
+import opportunityInsights from "@/public/opportunity-data.json";
 import { format, percent } from "@/lib/dashboard/format";
 import { Bars, Card, DataTable, Kpi, SectionTitle } from "../ui";
 import { RecommendationPanel } from "../Recommendations";
 import { Filter } from "iconsax-react";
+import { ReminderReliability } from "./OpportunityViews";
+import { RegistrationHeatmap } from "./RegistrationHeatmap";
 
 const readable = (value: string) => value.replaceAll("_", " ").toLowerCase();
 const count = (items: { label: string; count: number }[], label: string) => items.find((item) => item.label === label)?.count || 0;
@@ -26,10 +29,12 @@ export function Notifications() {
     <div className="grid row2"><Card title="Évolution mensuelle" description="Volumes créés dans l’export; les mois ne forment pas nécessairement des cohortes comparables."><Bars items={monthly.map((item) => ({ label: item.month, value: item.count }))} limit={12} /></Card><Card title="Collections les plus volumineuses"><Bars items={data.categories.map((item) => ({ label: readable(item.label), value: item.count }))} limit={10} /></Card></div>
     <div className="card insight-table"><h3>Lecture par collection</h3><DataTable headers={["Collection", "Notifications", "Marquées lues", "Part lue", "Destinataires"]} rows={data.categories.slice(0, 15).map((item) => [readable(item.label), format(item.count), format(item.marked_read), percent(item.marked_read / item.count), format(item.recipients)])} /></div>
     <div className="grid row2"><Card title="Installations push" description="Installations techniques, pas utilisateurs uniques ni notifications délivrées."><div className="metricline"><span>Installations</span><strong>{format(data.installations.total)}</strong></div><div className="metricline"><span>Désactivées dans l’export</span><strong>{format(data.installations.disabled)}</strong></div><Bars items={data.installations.apps.map((item) => ({ label: item.label, value: item.count }))} /></Card><Card title="Plateformes des installations"><Bars items={data.installations.platforms.map((item) => ({ label: item.label, value: item.count }))} /><div className="notice">Une personne peut posséder plusieurs installations. Aucun taux de réception ou d’ouverture push n’est calculable ici.</div></Card></div>
-    <RecommendationPanel scope="Collection sélectionnée; le statut « lu » est un signal d’interface, pas un accusé de livraison." items={[
+    <ReminderReliability />
+    <RecommendationPanel scope="La lecture suit la collection sélectionnée; les alertes et les relances décrivent l’export global. Le statut « lu » n’est pas un accusé de livraison." items={[
       { title: "Contrôler la concentration des alertes", evidence: `${format(alert?.count || 0)} notifications « alert » sur ${format(data.total)} (${percent((alert?.count || 0) / data.total)}).`, action: "Auditer les règles de fréquence et de déduplication avant d’augmenter les envois." },
       { title: "Mesurer la lecture avec prudence", evidence: `${format(read)} sur ${format(total)} lignes sont marquées lues${category === "all" ? "" : ` pour « ${readable(category)} »`}.`, action: "Vérifier l’instrumentation de livraison et d’ouverture, puis comparer les catégories sur une même période." },
       { title: "Examiner la plus grosse collection", evidence: `${readable(largest.label)} représente ${format(largest.count)} lignes et ${format(largest.recipients)} destinataires.`, action: "Observer la distribution par destinataire pour repérer un volume excessif sur certains comptes." },
+      { title: "Réparer les relances push", evidence: `${format(opportunityInsights.reminders.channel_state.find((item) => item.channel === "push" && item.state === "failed")?.count || 0)} rappels portent un résultat push « échec » dans l’export des relances.`, action: "Classer les erreurs techniques par cause et vérifier les installations désactivées avant d’augmenter la fréquence des rappels." },
     ]} />
   </div>;
 }
@@ -51,6 +56,7 @@ export function Authentication() {
     <div className="grid row2"><Card title="État actuel des défis"><Bars items={statuses.map((item) => ({ label: readable(item.label), value: item.count }))} /></Card><Card title="Défis créés par semaine"><Bars items={byWeek.map((item) => ({ label: item.week, value: item.total }))} /></Card></div>
     <div className="card insight-table"><h3>Lecture des cohortes hebdomadaires</h3><DataTable headers={["Semaine", "Créés", "Vérifiés", "Expirés", "Profil requis"]} rows={byWeek.map((item) => [item.week, format(item.total), format(item.verified), format(item.expired), format(item.profile)])} /></div>
     <div className="grid row2"><Card title="Envois de codes"><div className="metricline"><span>Envois recensés</span><strong>{format(data.deliveries.total)}</strong></div><div className="metricline"><span>Défis avec envoi lié</span><strong>{format(data.deliveries.challenges_with_delivery)}</strong></div><div className="metricline"><span>Confirmation de livraison horodatée</span><strong>{format(data.deliveries.delivered_at_filled)}</strong></div><Bars items={data.deliveries.status.map((item) => ({ label: item.label, value: item.count }))} /></Card><Card title="Canal enregistré sur les défis"><Bars items={data.delivery_channels.map((item) => ({ label: item.label, value: item.count }))} /><div className="notice">« SENT » signifie que l’envoi est enregistré. L’export ne fournit aucune confirmation de livraison ni le passage certain du défi à la création de compte.</div></Card></div>
+    <RegistrationHeatmap />
     <RecommendationPanel scope={week === "all" ? "Tous les défis de l’export." : `Défis créés en ${week}; les envois de codes restent globaux.`} items={[
       { title: "Examiner les expirations", evidence: `${format(expired)} défis expirés sur ${format(total)} dans la sélection.`, action: "Comparer le temps d’expiration, le délai de réception et les reprises avant de modifier le parcours." },
       { title: "Instrumenter la livraison", evidence: `${format(data.deliveries.delivered_at_filled)} horodatage de livraison sur ${format(data.deliveries.total)} envois de codes.`, action: "Enregistrer les retours du fournisseur pour distinguer échec d’envoi, retard et abandon utilisateur." },
