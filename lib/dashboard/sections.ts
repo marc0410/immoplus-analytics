@@ -1,5 +1,6 @@
 export const sections = [
   { id: "overview", label: "Vue d’ensemble", title: "Cockpit de décision" },
+  { id: "marketing", label: "Marketing", title: "Marketing & acquisition" },
   { id: "forecasts", label: "Prévisions", title: "Scénarios & prévisions" },
   { id: "outlook2027", label: "Cap 2027", title: "Prévisions 2027" },
   { id: "bookings", label: "Réservations", title: "Réservations" },

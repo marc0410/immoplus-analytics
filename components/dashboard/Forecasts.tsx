@@ -11,7 +11,7 @@ import { useDashboard } from "./DashboardShell";
 import { SectionId, sections } from "@/lib/dashboard/sections";
 import { format } from "@/lib/dashboard/format";
 
-type ForecastSection = Exclude<SectionId, "forecasts" | "outlook2027">;
+type ForecastSection = Exclude<SectionId, "forecasts" | "outlook2027" | "marketing">;
 type Action = { label: string; detail: string };
 type Model = { metric: string; unit: string; baseline: (data: any) => number; ceiling?: (data: any) => number; actions: [Action, Action, Action]; caveat: string };
 type Rates = [number, number, number];
@@ -59,7 +59,7 @@ export function ForecastProvider({ children }: { children: React.ReactNode }) {
       if (saved && typeof saved === "object") {
         const clean: Settings = {};
         for (const section of sections) {
-          if (section.id === "forecasts" || section.id === "outlook2027") continue;
+          if (section.id === "forecasts" || section.id === "outlook2027" || section.id === "marketing") continue;
           const rates = saved[section.id];
           if (Array.isArray(rates) && rates.length === 3 && rates.every((v: unknown) => typeof v === "number" && Number.isFinite(v) && v >= -30 && v <= 60)) clean[section.id] = rates as Rates;
         }
@@ -77,7 +77,7 @@ export function ForecastProvider({ children }: { children: React.ReactNode }) {
     setRate(section, index, rate) { setSettings((current) => { const next = [...(current[section] || zero)] as Rates; next[index] = Math.max(-30, Math.min(60, rate)); return { ...current, [section]: next }; }); },
     applyPlan(kind) { setSettings((current) => {
       const next = { ...current };
-      const targets = kind === "communication" ? communicationSections : kind === "recruitment" ? recruitmentSections : sections.filter((s) => s.id !== "forecasts").map((s) => s.id as ForecastSection);
+      const targets = kind === "communication" ? communicationSections : kind === "recruitment" ? recruitmentSections : sections.filter((s) => s.id !== "forecasts" && s.id !== "outlook2027" && s.id !== "marketing").map((s) => s.id as ForecastSection);
       const index = kind === "communication" ? 0 : kind === "recruitment" ? 1 : 2;
       for (const section of targets) { const rates = [...(next[section] || zero)] as Rates; rates[index] = 10; next[section] = rates; }
       return next;
@@ -172,7 +172,7 @@ export function ForecastHub() {
   const { data } = useDashboard();
   const { settings, applyPlan, reset } = useForecast();
   const [selected, setSelected] = useState<ForecastSection>("overview");
-  const activeSections = sections.filter((s): s is typeof s & { id: ForecastSection } => s.id !== "forecasts" && s.id !== "outlook2027");
+  const activeSections = sections.filter((s): s is typeof s & { id: ForecastSection } => s.id !== "forecasts" && s.id !== "outlook2027" && s.id !== "marketing");
   const activeCount = activeSections.filter((s) => (settings[s.id] || zero).some((v) => v !== 0)).length;
   const selectedModel = models[selected];
   const selectedBaseline = selectedModel.baseline(data);

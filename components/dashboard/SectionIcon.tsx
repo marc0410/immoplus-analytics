@@ -25,6 +25,7 @@ import { SectionId } from "@/lib/dashboard/sections";
 
 const icons = {
   overview: Element3,
+  marketing: ChartSquare,
   forecasts: Chart2,
   outlook2027: Calendar2,
   bookings: Calendar,

@@ -13,11 +13,12 @@ import { Authentication, Notifications, ProfessionalJourney } from "./views/Enga
 import { AvailabilityCalendar, Payouts, Visits } from "./views/OpportunityViews";
 import { ForecastHub, ForecastPanel } from "./Forecasts";
 import { YearOutlook } from "./YearOutlook";
+import { Marketing } from "./views/Marketing";
 
-const views = { overview: Overview, forecasts: ForecastHub, outlook2027: YearOutlook, bookings: Bookings, journey: Journey, behavior: Behavior, visits: Visits, market: Market, availability: AvailabilityCalendar, timing: Timing, preferences: Preferences, segmentation: Segmentation, notifications: Notifications, authentication: Authentication, professionals: ProfessionalJourney, customers: Customers, matching: Matching, messages: Messages, payments: Payments, payouts: Payouts, dictionary: Dictionary, explorer: Explorer };
+const views = { overview: Overview, marketing: Marketing, forecasts: ForecastHub, outlook2027: YearOutlook, bookings: Bookings, journey: Journey, behavior: Behavior, visits: Visits, market: Market, availability: AvailabilityCalendar, timing: Timing, preferences: Preferences, segmentation: Segmentation, notifications: Notifications, authentication: Authentication, professionals: ProfessionalJourney, customers: Customers, matching: Matching, messages: Messages, payments: Payments, payouts: Payouts, dictionary: Dictionary, explorer: Explorer };
 export function DashboardView({ section }: { section: SectionId }) {
   const dashboard = useDashboard();
   if (!dashboard.data) return null;
   const View = views[section];
-  return <><View /><Recommendations section={section} />{section !== "forecasts" && section !== "outlook2027" && <ForecastPanel section={section} />}</>;
+  return <><View /><Recommendations section={section} />{section !== "forecasts" && section !== "outlook2027" && section !== "marketing" && <ForecastPanel section={section} />}</>;
 }
