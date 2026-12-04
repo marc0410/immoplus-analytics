@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { useDashboard } from "../DashboardShell";
+import { TimingHeatmap } from "./TimingHeatmap";
 import { Bars, Card, DataTable, Kpi, SectionTitle, asBars } from "../ui";
 import { format, percent, xof } from "@/lib/dashboard/format";
 import { CloseCircle, TickCircle } from "iconsax-react";
@@ -51,6 +52,7 @@ export function Market() {
 export function Timing() {
   const { data } = useDashboard(); const response = data.deep.marketplace.response; const payment = data.deep.marketplace.payment_timing;
   return <><SectionTitle eyebrow="DÉLAIS & STATUTS" title="La réactivité influe sur le parcours" description="Délais calculés quand les horodatages nécessaires sont présents." />
+    <TimingHeatmap />
     <div className="grid kpis"><Kpi label="Réponses mesurables" value={format(response.coverage_n)} detail={percent(response.coverage_rate) + " des demandes"} /><Kpi label="Réponse médiane" value={`${format(response.overall.median_min)} min`} /><Kpi label="Paiements liés" value={format(payment.reservations_with_payment_attempt)} /><Kpi label="Paiement médian" value={`${format(payment.success_lag.median_min)} min`} /></div>
     <div className="grid row2"><Card title="Délais de réponse"><Bars items={response.overall.buckets.map((item: any) => ({ label: item.label, value: item.count }))} /></Card><Card title="Délais après acceptation"><Bars items={payment.success_lag.buckets.map((item: any) => ({ label: item.label, value: item.count }))} /></Card></div>
     <div className="grid row2" style={{ marginTop: 14 }}><Card title="Paiement selon le délai de réponse"><DataTable headers={["Délai", "Demandes", "Payées", "Taux"]} rows={response.by_paid_band.map((item: any) => [item.label, format(item.count), format(item.paid), percent(item.paid_rate)])} /></Card><Card title="Échéances"><div className="metricline"><span>Non payées après échéance</span><strong>{format(payment.unpaid_after_deadline_n)}</strong></div><div className="metricline"><span>Échéances de paiement renseignées</span><strong>{format(payment.payment_deadline_n)}</strong></div><div className="notice">{payment.timestamp_caveat}</div></Card></div>

@@ -1,0 +1,8 @@
+- Ajouter des declencheur de sheet pour des infos ou des mise a jours b(actions de mise a jour declenchement etautre pour des evenemebnts importants comme yango lefait )
+- Mise a jour card maps de residences qui nefonctionne passur apple
+- - Les dernières fonctionnalités hotels sur app client
+- Integration carte bancaire
+- Le dashboard analytique a revele des demandes reccurente au niveau demessage :rendremessage plus intelligente
+- modifier le calendrier plus manuelle
+- Afficher les statsiques dans la bannieres
+- MISE EN PLACE DES SANCTIONS VOIR BANNISEMENT ET DECREMENTATION SUR LA VISIBILTEDES RESIDENCES ET LARECEPTION DES NOTIFICATIONS API CLIENT

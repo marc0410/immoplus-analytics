@@ -41,6 +41,8 @@ L’onglet **Parcours** (`/journey`) suit les cohortes de réservations par mois
 
 L’onglet **Comportements** (`/behavior`) reprend les analyses distinctes du rapport du 29 novembre : carte de chaleur jour × heure, anticipation de l’arrivée, intervalles entre demandes répétées et distribution des montants marqués payés. Son périmètre initial correspond à l’export du rapport (1er août au 20 novembre 2026 à 09:17 UTC) et peut être élargi aux filtres globaux. Les résultats sont toujours recalculés à partir de `public/dashboard-data.json`.
 
+L’onglet **Délais & statuts** (`/timing`) contient une carte de chaleur jour × heure filtrable par mois et statut. Elle compare les statuts actuels des demandes selon leur heure de création, les actions de calendrier distinctes selon l’heure de l’événement, et les réponses pros selon leur heure d’envoi. Le délai médian est calculé uniquement pour les demandes ayant une date de réponse valide. Les événements de calendrier de cet export couvrent novembre 2026 seulement; les autres mois affichent cette absence. Régénération : `python3 scripts/build-timing-heatmap.py /chemin/vers/export_raw_db_md`. Ces agrégats n’utilisent pas les filtres globaux des réservations.
+
 L’onglet **Segmentation** (`/segmentation`) croise les intentions louer, acheter et investir avec les villes et communes réellement sélectionnées. Il montre aussi les statuts et composantes de certification pro, puis les segments, badges, réservations et risques issus de `client_scores`. Ces agrégats proviennent des exports Markdown du dépôt voisin `db`; aucun identifiant utilisateur ou professionnel n’est publié. Ils ne suivent pas les filtres globaux de réservations.
 
 Les onglets **Notifications** (`/notifications`), **Inscription** (`/authentication`) et **Parcours pro** (`/professionals`) exploitent les exports de notifications, installations push, défis téléphoniques, envois OTP, demandes de statut pro et certifications. Ils utilisent `public/engagement-data.json`, agrégat sans identifiants personnels. Les filtres propres à ces vues ne modifient pas les réservations. Une notification « marquée lue » ne prouve pas qu’un push a été livré; les envois OTP ne comportent pas de confirmation de livraison dans cet export.
@@ -70,8 +72,10 @@ public/segmentation-data.json Agrégats anonymes de préférences et de scores
 public/engagement-data.json Agrégats anonymes de notifications, inscription et parcours pro
 public/registration-heatmap.json Agrégats anonymes jour × heure des inscriptions client et pro
 public/opportunity-data.json Agrégats anonymes de visites, retraits, calendrier et relances
+public/timing-heatmap.json Agrégats anonymes des statuts, actions calendrier et réponses pros par jour × heure
 scripts/build-segmentation.py Régénération de ces agrégats depuis l’export brut
 scripts/build-engagement-insights.py Régénération des trois onglets d’engagement
 scripts/build-registration-heatmap.py Régénération de la carte de chaleur des inscriptions
 scripts/build-opportunity-insights.py Régénération des nouvelles vues depuis l’export brut
+scripts/build-timing-heatmap.py Régénération du croisement temporel des réservations et du calendrier
 ```
